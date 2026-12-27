@@ -1,225 +1,146 @@
 package dev.kovaliv.view;
 
 import io.javalin.http.Context;
-import j2html.tags.specialized.DivTag;
+import j2html.tags.DomContent;
 import j2html.tags.specialized.HtmlTag;
-import j2html.tags.specialized.MainTag;
 
-import static dev.kovaliv.view.Base.*;
+import java.util.List;
+
+import static dev.kovaliv.view.Layout.external;
+import static dev.kovaliv.view.Layout.socials;
 import static j2html.TagCreator.*;
 
 public class Pages {
 
-    public static HtmlTag getIndex(Context ctx) {
-        String lang = Base.getLang(ctx);
-        if ("en".equals(lang)) {
-            Base.Page EN_PAGE = new Base.Page("Kovaliv Taras profile", "Personal profile Kovaliv Taras", true, ctx);
-            return Base.getPage(EN_PAGE, ctx, getHomeContent(lang));
+    private static final String KEBUK_URL = "https://link.kovaliv.dev/kebuk";
+    private static final String KEBUK_ANDROID_URL = "https://play.google.com/store/apps/details?id=ua.com.kebuk.app";
+
+    private record Text(String uk, String en) {
+        String in(boolean isEn) {
+            return isEn ? en : uk;
         }
-        Base.Page UK_PAGE = new Base.Page("Профіль Ковалів Тарас", "Особистий профіль Ковалів Тарас", true, ctx);
-        return Base.getPage(UK_PAGE, ctx, getHomeContent(lang));
     }
 
-    private static MainTag getHomeContent(String lang) {
-        String spikeUrl = "https://link.kovaliv.dev/spike";
-        String kebukUrl = "https://link.kovaliv.dev/kebuk";
-        String stopRuMusicUrl = "https://link.kovaliv.dev/stoprumusic";
-        String electricityUrl = "https://electricity.kovaliv.dev";
-        String madeInUkraine = "https://made-in-ukraine.kovaliv.dev";
-        return main(
-                section(
+    private record Project(String image, String url, Text title, Text kind, Text description) {
+    }
+
+    private static final List<Project> PROJECTS = List.of(
+            new Project("/img/stop_ru_music.webp", "https://link.kovaliv.dev/stoprumusic",
+                    new Text("STOPruMUSIC", "STOPruMUSIC"),
+                    new Text("Вебсервіс", "Web service"),
+                    new Text("Допомагає позбутися російської музики у Spotify.",
+                            "Helps you get rid of Russian music on Spotify.")),
+            new Project("/img/spike.webp", "https://link.kovaliv.dev/spike",
+                    new Text("Spike", "Spike"),
+                    new Text("Застосунок для Android", "Android app"),
+                    new Text("Списки справ і покупок. Розпізнає параметри завдання просто з тексту.",
+                            "To-do and shopping lists. It picks up task details straight from the text you type.")),
+            new Project("/img/electricity.webp", "https://electricity.kovaliv.dev",
+                    new Text("Імпорт та експорт електроенергії", "Electricity import and export"),
+                    new Text("Вебзастосунок", "Web app"),
+                    new Text("Статистика перетоків електроенергії між Україною та сусідніми країнами.",
+                            "Statistics on electricity flows between Ukraine and its neighbours.")),
+            new Project("/img/made-in-ukraine.webp", "https://made-in-ukraine.kovaliv.dev",
+                    new Text("Товари «Національного кешбеку»", "National Cashback products"),
+                    new Text("Вебсайт", "Website"),
+                    new Text("Товари українського виробництва, які беруть участь у програмі «Національний кешбек».",
+                            "Ukrainian-made products that take part in the National Cashback programme."))
+    );
+
+    public static HtmlTag getIndex(Context ctx) {
+        boolean en = "en".equals(Base.getLang(ctx));
+        Layout.Meta meta = en
+                ? new Layout.Meta("Taras Kovaliv, Java developer from Lviv",
+                "Taras Kovaliv is a Java developer from Lviv. He builds web services and mobile apps, including the Kebuk bookstore.",
+                "en", "/", true)
+                : new Layout.Meta("Тарас Ковалів, Java-розробник зі Львова",
+                "Тарас Ковалів, Java-розробник зі Львова. Створює вебсервіси та мобільні застосунки, серед них книгарня Kebuk.",
+                "uk", "/", true);
+        return Layout.page(meta, hero(en), projects(en), about(en), contact(en));
+    }
+
+    private static DomContent hero(boolean en) {
+        return section(
+                div(
+                        h1(en ? "Taras Kovaliv" : "Тарас Ковалів"),
+                        p(en ? "Java developer from Lviv. I build web services and mobile apps."
+                                : "Java-розробник зі Львова. Створюю вебсервіси та мобільні застосунки.").withClass("lead"),
                         div(
-                                div().withClasses("split-background", "d-none", "d-lg-block", "d-xl-block"),
-                                div(
-                                        div(
-                                                div(div(
-                                                        h1(
-                                                                "en".equals(lang) ? "Kovaliv Taras" : "Ковалів Тарас"
-                                                        ).withClasses("hs-line-10", "uppercase", "mb-30", "mb-xs-10", "wow", "fadeInUpShort")
-                                                                .attr("data-wow-delay", ".1s"),
-                                                        h2(
-                                                                span("en".equals(lang) ? "Developing " : "Розробляю "),
-                                                                span(
-                                                                        span().withClass("wrap")
-                                                                ).withClass("typewrite")
-                                                                        .attr("data-period", "2800")
-                                                                        .attr("data-type",
-                                                                                "en".equals(lang) ? "[\"web-apps\", \"mobile apps\", \"services\"]" : "[\"веб-додатки\", \"мобільні застосунки\", \"сервіси\"]")
-                                                                        .attr("aria-hidden", "true")
-                                                        ).withClasses("hs-line-7", "mb-60", "mb-xs-40", "wow", "fadeInUpShort")
-                                                                .attr("data-wow-delay", ".2s"),
-                                                        div(
-                                                                a(
-                                                                        "en".equals(lang) ? "More" : "Детальніше"
-                                                                ).withHref("#about")
-                                                                        .withClasses("btn", "btn-mod", "btn-w", "btn-medium", "btn-round", "mx-md-1")
-                                                        ).withClasses("local-scroll", "wow", "fadeInUpShort")
-                                                                .attr("data-wow-delay", ".3s"))
-                                                ).withClasses("col-lg-5", "d-flex", "align-items-center", "mb-md-60"),
-                                                div(
-                                                        img().withSrc("/img/profile.jpg")
-                                                                .withClasses("wow", "fadeScaleIn")
-                                                                .withAlt("en".equals(lang) ? "Kovaliv Taras" : "Ковалів Тарас")
-                                                ).withClasses("split-image", "col-lg-6", "offset-lg-1", "d-flex", "align-items-center", "parallax")
-                                                        .attr("data-offset", "20")
-                                        ).withClass("row")
-                                ).withClasses("home-content", "text-start"),
-                                div(
-                                        a(
-                                                i().withClass("scroll-down-icon")
-                                        ).withHref("#about").withClass("scroll-down")
-                                ).withClasses("local-scroll", "scroll-down-wrap", "wow", "fadeInUpShort")
-                                        .attr("data-wow-offset", "0")
-                        ).withClasses("container", "min-height-100vh", "d-flex", "align-items-center", "pb-100")
-                ).withId("home").withClasses("home-section", "bg-dark", "light-content"),
-                pageSection(
+                                a(en ? "View projects" : "Переглянути проєкти").withHref("#projects").withClasses("btn", "btn-brass"),
+                                a(en ? "Get in touch" : "Написати мені").withHref("#contact").withClasses("btn", "btn-line")
+                        ).withClass("actions"),
+                        socials()
+                ).withClass("hero-text"),
+                img().withSrc("/img/profile.webp").withClass("hero-photo")
+                        .withAlt(en ? "Portrait of Taras Kovaliv" : "Портрет Тараса Коваліва")
+                        .withWidth("935").withHeight("1013").attr("fetchpriority", "high")
+        ).withClass("hero");
+    }
+
+    private static DomContent projects(boolean en) {
+        return section(div(
+                h2(en ? "Projects" : "Проєкти"),
+                kebuk(en),
+                ul(each(PROJECTS, project -> projectRow(project, en))).withClass("rows")
+        ).withClass("wrap")).withId("projects").withClass("section");
+    }
+
+    private static DomContent kebuk(boolean en) {
+        return article(
+                a(img().withSrc("/img/kebuk.webp").withAlt("").withWidth("1520").withHeight("800").attr("loading", "lazy"))
+                        .withHref(KEBUK_URL).withTabindex(-1).attr("aria-hidden", "true").withClass("kebuk-image"),
+                div(
+                        h3(a("Kebuk").withHref(KEBUK_URL)),
+                        p(en ? "A bookstore of Ukrainian e-books and audiobooks. It also compares prices across other stores and gives readers a place to talk about books."
+                                : "Книгарня українських електронних та аудіокниг. А ще порівняння цін в інших книгарнях і місце, де читачі говорять про книги."),
+                        ul(
+                                li(en ? "Prices from more than 40 Ukrainian bookstores" : "Ціни з понад 40 українських книгарень"),
+                                li(en ? "Read online, in the Android app, on Kindle or PocketBook" : "Читання онлайн, у застосунку для Android, на Kindle і PocketBook"),
+                                li(en ? "Reading diary, book clubs and second-hand books" : "Щоденник читача, читацькі клуби та вживані книги")
+                        ).withClass("facts"),
                         div(
-                                div(
-                                        div(
-                                                div(
-                                                        div(
-                                                                "en".equals(lang) ? "Java developer from Lviv" : "Java розробник зі Львова"
-                                                        ).withClasses("lead-alt", "wow", "linesAnimIn").attr("data-splitting", "lines")
-                                                ).withClasses("col-md-12", "col-lg-4", "mb-md-50", "mb-xs-30"),
-                                                div(
-                                                        "en".equals(lang) ? "Have experience in developing web sites, mobile applications and services. I learn easily and am ready to learn new technologies."
-                                                                : "Маю досвід розробки веб-сайтів, мобільних додатків та сервісів. Легко навчаюсь та готовий вивчати нові технології."
-                                                ).withClasses("col-md-6", "col-lg-4", "mb-sm-50", "mb-xs-30", "wow", "linesAnimIn").attr("data-splitting", "lines"),
-                                                div(
-                                                        "en".equals(lang) ? "Have experience in commercial development for more than 3 years. Worked in automotive and fintech sectors." :
-                                                                "Досвід комерційної розробки вже більше 5 років. Працював в автомотів та фінтех сферах."
-                                                ).withClasses("col-md-6", "col-lg-4", "mb-sm-50", "mb-xs-30", "wow", "linesAnimIn").attr("data-splitting", "lines")
-                                        ).withClasses("row", "section-text")
-                                ).withClasses("mb-140", "mb-sm-70"),
-                                div(
-                                        a(
-                                                i().withClasses("fab", "fa-linkedin-in"),
-                                                span("Linkedin profile").withClass("sr-only")
-                                        ).withHref("https://link.kovaliv.dev/linkedin")
-                                                .withTarget("_blank")
-                                                .withStyle("text-decoration:none"),
-                                        a(
-                                                i().withClasses("fab", "fa-twitter"),
-                                                span("Twitter profile").withClass("sr-only")
-                                        ).withHref("https://link.kovaliv.dev/twitter")
-                                                .withTarget("_blank")
-                                                .withStyle("text-decoration:none"),
-                                        a(
-                                                i().withClasses("fab", "fa-github"),
-                                                span("GitHub profile").withClass("sr-only")
-                                        ).withHref("https://link.kovaliv.dev/github")
-                                                .withTarget("_blank")
-                                                .withStyle("text-decoration:none")
-                                ).withClasses("footer-social-links", "mb-90", "mb-xs-40")
-                        ).withClasses("container", "relative")
-                ).withId("about"),
-                divider(),
-                pageSection(
-                        div(
-                                div(
-                                        div(
-                                                div(
-                                                        h2("en".equals(lang) ? "My projects" : "Мої проєкти").withClass("section-title"),
-                                                        p(
-                                                                "en".equals(lang) ? "The projects I am working on" : "Проєкти над якими я працюю"
-                                                        ).withClass("section-title-descr")
-                                                ).withClasses("col-sm-6", "offset-sm-3")
-                                        ).withClass("row")
-                                ).withClasses("text-center", "mb-80", "mb-sm-50"),
-                                div(
-                                        div(
-                                                getProjectImage("https://img.kebuk.com.ua/og-image.png", kebukUrl),
-                                                h3(
-                                                        a("Kebuk").withHref(kebukUrl)
-                                                ).withClass("post-prev-title"),
-                                                div(p(
-                                                        "en".equals(lang) ? "Book catalog." : "Каталог книг."
-                                                )).withClass("post-prev-text"),
-                                                getShowMoreButton(lang, kebukUrl)
-                                        ).withClasses("col-sm-6", "col-md-4", "col-lg-4", "mb-md-50"),
-                                        div(
-                                                getProjectImage("/img/stop_ru_music.png", stopRuMusicUrl),
-                                                h3(
-                                                        a("STOPruMUSIC").withHref(stopRuMusicUrl)
-                                                ).withClass("post-prev-title"),
-                                                div(p(
-                                                        "en".equals(lang) ? "Service to fight Russian music in Spotify." :
-                                                                "Сервіс для боротьби з російською музикою в Spotify."
-                                                )).withClass("post-prev-text"),
-                                                getShowMoreButton(lang, stopRuMusicUrl)
-                                        ).withClasses("col-sm-6", "col-md-4", "col-lg-4", "mb-md-50"),
-                                        div(
-                                                getProjectImage("/img/spike.png", spikeUrl),
-                                                h3(
-                                                        a("Spike assistant").withHref(spikeUrl)
-                                                ).withClass("post-prev-title"),
-                                                div(p(
-                                                        "en".equals(lang) ? "Mobile application for saving task lists with the ability to recognize parameters from text." :
-                                                                "Мобільний застосунок для збереження списків справ з можливістю розпізнавання параметрів з тексту."
-                                                )).withClass("post-prev-text"),
-                                                getShowMoreButton(lang, spikeUrl)
-                                        ).withClasses("col-sm-6", "col-md-4", "col-lg-4", "mb-md-50"),
-                                        div(
-                                                getProjectImage("/img/electricity.png", electricityUrl),
-                                                h3(
-                                                        a("en".equals(lang) ? "Import/export of electricity" : "Імпорт/експорт електроенергії").withHref(electricityUrl)
-                                                ).withClass("post-prev-title"),
-                                                div(p(
-                                                        "en".equals(lang) ? "Web app to show statistic of import/export of electricity in Ukraine." :
-                                                                "Веб-додаток для відображення статистики імпорту/експорту електроенергії в Україні."
-                                                )).withClass("post-prev-text"),
-                                                getShowMoreButton(lang, electricityUrl)
-                                        ).withClasses("col-sm-6", "col-md-4", "col-lg-4", "mb-md-50"),
-                                        div(
-                                                getProjectImage("/img/made-in-ukraine.png", madeInUkraine),
-                                                h3(
-                                                        a("en".equals(lang) ? "National cahback item" : "Товари програми 'Національний кешбек'").withHref(madeInUkraine)
-                                                ).withClass("post-prev-title"),
-                                                div(p(
-                                                        "en".equals(lang) ? "Site to show items made in Ukraine and applied to National cashback." :
-                                                                "Сайт для відображення товарів виготовлених в Україні та доданих до програми Національного кешбеку."
-                                                )).withClass("post-prev-text"),
-                                                getShowMoreButton(lang, madeInUkraine)
-                                        ).withClasses("col-sm-6", "col-md-4", "col-lg-4", "mb-md-50")
-                                ).withClass("row")
-                        ).withClasses("container", "relative")
-                ).withId("projects"),
-                divider(),
-                smallSection(
-                        div(
-                                div(
-                                        div(
-                                                h3("en".equals(lang) ? "Want to discuss possible cooperation ?" : "Хочете обговорити можливу співпрацю ?")
-                                                        .withClass("call-action-1-heading"),
-                                                div(
-                                                        span("en".equals(lang) ? "Write to the email " : "Напишіть на електронну пошту "),
-                                                        getEmail(),
-                                                        span("en".equals(lang) ? " to discuss possible cooperation." : ", щоб обговорити можливу співпрацю.")
-                                                ).withClasses("call-action-1-decription", "mb-60", "mb-sm-30")
-                                        ).withClasses("col-md-8", "offset-md-2", "text-center")
-                                ).withClasses("row", "wow", "fadeInUpShort")
-                        ).withClasses("container", "relative")
+                                a(en ? "Open Kebuk" : "Відкрити Kebuk").withHref(KEBUK_URL).withClasses("btn", "btn-brass"),
+                                external("Google Play", KEBUK_ANDROID_URL).withClasses("btn", "btn-line")
+                        ).withClass("actions"),
+                        p(
+                                text(en ? "In the press: " : "Про Kebuk писали "),
+                                external("dev.ua", en ? "https://dev.ua/en/news/kebuk-1770133407" : "https://dev.ua/news/kebuk-1770133406"),
+                                text(en ? " and " : " та "),
+                                external("ITC.ua", "https://itc.ua/ua/novini/ukrayinets-zapustyv-sajt-agregator-knygaren-kebuk-z-porivnyannyam-tsin-pereprodazhem-ta-chytatskym-shhodennykom/")
+                        ).withClass("press")
+                ).withClass("kebuk-text")
+        ).withClass("kebuk");
+    }
+
+    private static DomContent projectRow(Project project, boolean en) {
+        return li(
+                div(img().withSrc(project.image()).withAlt("").withWidth("609").withHeight("390").attr("loading", "lazy"))
+                        .withClass("row-image"),
+                div(
+                        h3(a(project.title().in(en)).withHref(project.url())),
+                        p(project.description().in(en))
+                ).withClass("row-text"),
+                span(project.kind().in(en)).withClass("row-kind")
+        );
+    }
+
+    private static DomContent about(boolean en) {
+        return section(div(
+                h2(en ? "About me" : "Про мене"),
+                div(
+                        p(en ? "I have been developing commercial software for more than 5 years and have worked in the automotive and fintech sectors."
+                                : "Понад 5 років займаюся комерційною розробкою. Працював у сферах автомотив та фінтех.").withClass("large"),
+                        p(en ? "I have experience with websites, mobile apps and services. I learn easily and enjoy picking up new technologies."
+                                : "Маю досвід розробки вебсайтів, мобільних застосунків і сервісів. Легко навчаюся та готовий опановувати нові технології.")
                 )
-        ).withId("main");
+        ).withClasses("wrap", "about")).withId("about").withClass("section");
     }
 
-    private static DivTag getProjectImage(String image, String url) {
-        return div(
-                a(
-                        img()
-                                .withSrc(image)
-                                .withClasses("wow", "scaleOutIn")
-                                .attr("data-wow-duration", "1.2s")
-                ).withTabindex(-1).withHref(url)
-        ).withClass("post-prev-img");
-    }
-
-    private static DivTag getShowMoreButton(String lang, String url) {
-        return div(
-                a("en".equals(lang) ? "View" : "Переглянути")
-                        .withHref(url)
-                        .withClasses("text-link")
-                        .withTabindex(-1)
-        ).withClasses("post-prev-more");
+    private static DomContent contact(boolean en) {
+        return section(div(
+                h2(en ? "Want to work together?" : "Хочете обговорити співпрацю?"),
+                p(en ? "Write to me by email:" : "Напишіть мені на пошту:"),
+                Base.getEmail().withClass("email")
+        ).withClass("wrap")).withId("contact").withClass("contact");
     }
 }

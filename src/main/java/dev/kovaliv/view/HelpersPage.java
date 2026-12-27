@@ -2,10 +2,8 @@ package dev.kovaliv.view;
 
 import dev.kovaliv.utils.GsonUtils;
 import io.javalin.http.Context;
-import j2html.tags.DomContent;
-import j2html.tags.specialized.DivTag;
 import j2html.tags.specialized.HtmlTag;
-import j2html.tags.specialized.SectionTag;
+import j2html.tags.specialized.LiTag;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,12 +13,12 @@ import lombok.extern.log4j.Log4j2;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
 import java.util.List;
 
 import static j2html.TagCreator.*;
 import static java.lang.Thread.currentThread;
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Log4j2
 public class HelpersPage {
@@ -29,50 +27,28 @@ public class HelpersPage {
         HelperPage helperPage = parseHelperPage(jsonFilename);
         helperPage.getHelpers().sort((a, b) -> b.wage.compareTo(a.wage));
 
-        return Base.getPage(
-                new Base.Page(helperPage.title, "Лінк на збір: " + helperPage.url, false, ctx),
-                new Base.BasicHeader("Дякую всім, хто допомагав зі збором",
-                        "Проекти/сайти/сторінки тих людей, що допомогли зібрати кошти на збір:\n'%s'\n\nЛінк на збір: %s".formatted(helperPage.title, helperPage.url),
-                        null),
-                ctx, getHelpers(helperPage.helpers));
+        return Layout.page(
+                new Layout.Meta(helperPage.title, "Лінк на збір: " + helperPage.url, "uk", "/davinchi-1-11-2024", false),
+                section(div(
+                        h1("Дякую всім, хто допомагав зі збором"),
+                        p("Проєкти, сайти та сторінки людей, які допомогли зібрати кошти на збір «%s».".formatted(helperPage.title))
+                                .withClass("lead"),
+                        a("Переглянути збір").withHref(helperPage.url).withClasses("btn", "btn-brass")
+                ).withClass("wrap")).withClass("page-head"),
+                section(div(
+                        ul(each(helperPage.helpers, HelpersPage::getHelperBlock)).withClasses("rows", "helpers")
+                ).withClass("wrap")).withClass("section"));
     }
 
-    public static SectionTag getHelpers(List<Helper> helpers) {
-        return section(div(
-                div(each(helpers, HelpersPage::getHelperBlock)).withClasses("row")
-        ).withClasses("container", "relative").withStyle("padding-top: 60px;"));
-    }
-
-    private static DivTag getHelperBlock(Helper helper) {
-        assert helper != null;
-        assert helper.getTitle() != null;
-        assert helper.getUrl() != null;
-
-        List<DomContent> content = new ArrayList<>();
-
-        content.add(h3(a(helper.getTitle())
-                .withHref(helper.getUrl()))
-                .withClasses("post-prev-title"));
-        if (helper.name != null && !helper.name.isBlank()
-                && helper.social != null && !helper.social.isBlank()) {
-            content.add(div(a(helper.getName())
-                    .withHref(helper.getSocial()))
-                    .withClasses("post-prev-info"));
-        }
-        if (helper.description != null && !helper.description.isBlank()) {
-            content.add(div(helper.getDescription())
-                    .withClasses("post-prev-text"));
-        }
-        content.add(div(a("Дізнатись більше")
-                .withHref(helper.getUrl())
-                .withClass("text-link")
-                .withTabindex(-1))
-                .withClasses("post-prev-more"));
-
-        return div(
-                content.toArray(DomContent[]::new)
-        ).withClasses("col-sm-6", "col-md-4", "mb-10", "mb-xs-30")
-                .withStyle("border: 1px dashed #e0e0e0; padding: 15px; border-radius: 5px");
+    private static LiTag getHelperBlock(Helper helper) {
+        boolean hasAuthor = isNotBlank(helper.name) && isNotBlank(helper.social);
+        return li(
+                div(
+                        h3(a(helper.getTitle()).withHref(helper.getUrl())),
+                        iff(isNotBlank(helper.description), p(helper.getDescription()))
+                ).withClass("row-text"),
+                iff(hasAuthor, a(helper.getName()).withHref(helper.getSocial()).withClass("row-kind"))
+        );
     }
 
     private static HelperPage parseHelperPage(String jsonFilename) {

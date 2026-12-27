@@ -5,10 +5,9 @@ import dev.kovaliv.services.SitemapService;
 import dev.kovaliv.view.Base;
 import dev.kovaliv.view.HelpersPage;
 import dev.kovaliv.view.Pages;
-import dev.kovaliv.view.def.AbstractBasicGetNav;
-import dev.kovaliv.view.def.GetNav;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import j2html.tags.specialized.HtmlTag;
 import org.jetbrains.annotations.NotNull;
 
 import static dev.kovaliv.data.Repos.resultRepo;
@@ -34,19 +33,13 @@ public class Main {
         }
 
         @Override
-        protected GetNav nav() {
-            return new AbstractBasicGetNav() {
+        protected HtmlTag errorPage(Context ctx) {
+            return Pages.getError(ctx);
+        }
 
-                @Override
-                protected Logo getLogo(String s) {
-                    return new Logo("/img/logo.png", "Kovaliv DEV logo");
-                }
-
-                @Override
-                protected boolean hasLangs() {
-                    return true;
-                }
-            };
+        @Override
+        protected HtmlTag successPage(Context ctx) {
+            return Pages.getSuccess(ctx);
         }
 
         private static void home(Context ctx) {

@@ -178,6 +178,8 @@ a { color: var(--link); text-underline-offset: 0.2em; text-decoration-thickness:
 .page-head { background: var(--ivy); color: var(--on-ivy); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .page-head h1 { max-width: 18ch; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -0.03em; }
 .page-head .lead { max-width: 46ch; margin-block: 1.5rem 2rem; }
+.page-head h1 + .btn { margin-top: 2rem; }
+.page-message { min-height: 60vh; }
 .helpers { margin-top: 0; }
 .rows.helpers li { grid-template-columns: minmax(0, 1fr) auto; }
 a.row-kind { position: relative; z-index: 1; padding-block: 0.5rem; }

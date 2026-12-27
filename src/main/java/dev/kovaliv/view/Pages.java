@@ -48,7 +48,7 @@ public class Pages {
     );
 
     public static HtmlTag getIndex(Context ctx) {
-        boolean en = "en".equals(Base.getLang(ctx));
+        boolean en = isEn(ctx);
         Layout.Meta meta = en
                 ? new Layout.Meta("Taras Kovaliv, Java developer from Lviv",
                 "Taras Kovaliv is a Java developer from Lviv. He builds web services and mobile apps, including the Kebuk bookstore.",
@@ -57,6 +57,37 @@ public class Pages {
                 "Тарас Ковалів, Java-розробник зі Львова. Створює вебсервіси та мобільні застосунки, серед них книгарня Kebuk.",
                 "uk", "/", true);
         return Layout.page(meta, hero(en), projects(en), about(en), contact(en));
+    }
+
+    public static HtmlTag getError(Context ctx) {
+        boolean en = isEn(ctx);
+        String title = attribute(ctx, "title", en ? "Something went wrong" : "Щось пішло не так");
+        return message(ctx, en, title, attribute(ctx, "error", null));
+    }
+
+    public static HtmlTag getSuccess(Context ctx) {
+        boolean en = isEn(ctx);
+        String title = attribute(ctx, "title", en ? "Done" : "Готово");
+        return message(ctx, en, title, attribute(ctx, "message", null));
+    }
+
+    private static HtmlTag message(Context ctx, boolean en, String title, String text) {
+        Layout.Meta meta = new Layout.Meta(title, text == null ? title : text, en ? "en" : "uk", ctx.path(), false);
+        return Layout.page(meta, section(div(
+                h1(title),
+                iff(text != null, p(text).withClass("lead")),
+                a(attribute(ctx, "back_text", en ? "Back to home page" : "На головну"))
+                        .withHref(attribute(ctx, "back_path", "/")).withClasses("btn", "btn-brass")
+        ).withClass("wrap")).withClasses("page-head", "page-message"));
+    }
+
+    private static String attribute(Context ctx, String name, String fallback) {
+        String value = ctx.sessionAttribute(name);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private static boolean isEn(Context ctx) {
+        return "en".equals(Base.getLang(ctx));
     }
 
     private static DomContent hero(boolean en) {
